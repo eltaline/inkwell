@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/eltaline/inkwell/internal/tag"
 	"gopkg.in/yaml.v3"
 )
 
@@ -78,6 +79,13 @@ func (n *Note) EnsureID() error {
 	}
 	n.ID = StableID(n.Title)
 	return nil
+}
+
+// AllTags returns the merged, normalized, deduplicated set of tags from
+// both the front-matter and inline #hashtags found in the body.
+func (n *Note) AllTags() []string {
+	inline := tag.ExtractInline(n.Body)
+	return tag.Merge(n.Tags, inline)
 }
 
 // Bytes serializes the note back to markdown with YAML front-matter.
